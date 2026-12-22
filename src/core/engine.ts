@@ -21,6 +21,11 @@ export class X402FlashChannel {
   }
 
   public processOperation(payload: Record<string, unknown>, receipt?: X402Receipt): ExecutionRecord {
+    // Guard against null/undefined/array payloads so the digest is always derived from a real object.
+    if (payload === null || typeof payload !== "object" || Array.isArray(payload)) {
+      throw new TypeError("[X402FlashChannel] processOperation requires a non-null object payload");
+    }
+
     const id = `op_${crypto.randomBytes(8).toString("hex")}`;
     const payloadStr = JSON.stringify(payload);
     const digest = crypto.createHash("sha256").update(payloadStr).digest("hex");
