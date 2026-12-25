@@ -2,6 +2,18 @@ import crypto from "crypto";
 import { X402PaymentRequirement, X402Receipt } from "../types";
 
 /**
+ * Parse a single `key=value` pair from a `WWW-Authenticate` challenge segment.
+ *
+ * Surrounding whitespace and optional double quotes are stripped from both
+ * sides. Returns `undefined` when the segment does not contain a usable key.
+ */
+function parseKeyValuePair(part: string): { key: string; val: string } | undefined {
+  const [rawKey, rawVal] = part.split("=").map((v) => v.trim().replace(/^"|"$/g, ""));
+  if (!rawKey || rawVal === undefined) return undefined;
+  return { key: rawKey, val: rawVal };
+}
+
+/**
  * Client-side helper for the x402 off-chain payment flow.
  *
  * Responsibilities:
@@ -53,7 +65,9 @@ export class X402PaymentHandler {
     };
 
     for (const part of parts) {
-      const [key, val] = part.split("=").map((v) => v.trim().replace(/^"|"$/g, ""));
+      const pair = parseKeyValuePair(part);
+      if (!pair) continue;
+      const { key, val } = pair;
       if (key === "payee") result.payee = val;
       if (key === "amount") result.amount = BigInt(val);
       if (key === "token") result.tokenAddress = val;
