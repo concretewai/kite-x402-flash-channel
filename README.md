@@ -61,11 +61,11 @@ import { X402FlashChannel, X402PaymentHandler } from "@concretewai/kite-x402-fla
 
 // 1. Configure the Agent
 const config = {
-  agentId: "agent-alpha-01",
-  accountAddress: "0xYourKiteAddress...",
-  rpcEndpoint: "https://rpc-testnet.gokite.ai",
-  settlementThreshold: 1000000n,
-  timeoutMs: 5000,
+  agentId: "agent-alpha-01",          // Unique identifier for this agent instance
+  accountAddress: "0xYourKiteAddress...", // On-chain Kite Chain address (eip155:2368)
+  rpcEndpoint: "https://rpc-testnet.gokite.ai", // Kite Testnet JSON-RPC endpoint
+  settlementThreshold: 1000000n,     // Channel balance (in wei) that triggers on-chain settlement
+  timeoutMs: 5000,                   // Max time to wait for a settlement / RPC response
 };
 
 // 2. Initialize the Engine
@@ -85,7 +85,7 @@ console.log("Execution Digest:", result.payloadDigest);
 
 ## 🧪 Testing
 
-Run the included unit test suite:
+Run the included unit test suite directly with `ts-node`:
 
 ```bash
 npx ts-node test/engine.test.ts
