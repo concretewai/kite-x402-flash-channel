@@ -39,6 +39,15 @@ function runTests() {
   assert.strictEqual(receipt.payer, config.accountAddress);
   assert.ok(handler.verifyReceipt(receipt, requirement));
 
+  // Test 2b: Expired requirement must be rejected
+  const expiredRequirement: X402PaymentRequirement = {
+    ...requirement,
+    nonce: "nonce-expired",
+    expiry: Date.now() - 1000,
+  };
+  const expiredReceipt = handler.generateReceipt(expiredRequirement);
+  assert.strictEqual(handler.verifyReceipt(expiredReceipt, expiredRequirement), false);
+
   // Test 3: Verified operation processing
   const verifiedOp = engine.processOperation({ action: "paid_execution" }, receipt);
   assert.strictEqual(verifiedOp.status, "VERIFIED");
@@ -46,6 +55,14 @@ function runTests() {
   const stats = engine.getStats();
   assert.strictEqual(stats.totalRecords, 2);
   assert.strictEqual(stats.verifiedCount, 1);
+
+  // Test 4: Boundary validation for non-positive settlement threshold
+  assert.throws(() => {
+    new X402FlashChannel(
+      { ...config, settlementThreshold: 0n },
+      "mock-private-key-12345",
+    );
+  });
 
   console.log("✅ All kite-x402-flash-channel test assertions passed successfully!");
 }
