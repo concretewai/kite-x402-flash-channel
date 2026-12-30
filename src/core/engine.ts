@@ -26,6 +26,11 @@ export class X402FlashChannel {
       throw new TypeError("[X402FlashChannel] processOperation requires a non-null object payload");
     }
 
+    // Reject empty payloads: a digest of "{}" carries no meaningful operation data.
+    if (Object.keys(payload).length === 0) {
+      throw new TypeError("[X402FlashChannel] processOperation requires a non-empty payload object");
+    }
+
     const id = `op_${crypto.randomBytes(8).toString("hex")}`;
     const payloadStr = JSON.stringify(payload);
     const digest = crypto.createHash("sha256").update(payloadStr).digest("hex");
